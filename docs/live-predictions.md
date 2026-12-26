@@ -8,13 +8,16 @@ far. The 2025-26 test season is left out on purpose.
 
 ## Games on 25 December 2026 (US date)
 
-| Player | Game | Stat | Predicted | Typical miss | Actual |
-|---|---|---|---:|---:|---:|
-| LeBron James | PHI at LAL | Points | 20.1 | 6.2 | |
-| | | Rebounds | 5.9 | 2.8 | |
-| | | Assists | 6.2 | 2.3 | |
-| Nikola Jokic | DEN at GSW | Points | 21.7 | 7.4 | |
-| | | Rebounds | 8.7 | 3.7 | |
-| | | Assists | 8.7 | 2.9 | |
+| Player | Game | Stat | Predicted | Actual | Miss | Typical miss |
+|---|---|---|---:|---:|---:|---:|
+| LeBron James | PHI at LAL | Points | 20.1 | 24 | 3.9 | 6.2 |
+| | | Rebounds | 5.9 | 12 | 6.1 | 2.8 |
+| | | Assists | 6.2 | 6 | 0.2 | 2.3 |
+| Nikola Jokic | DEN at GSW | Points | 21.7 | 22 | 0.3 | 7.4 |
+| | | Rebounds | 8.7 | 14 | 5.3 | 3.7 |
+| | | Assists | 8.7 | 14 | 5.3 | 2.9 |
 
-Predictions assume that the player plays. LeBron James was listed as probable (back).
+The predictions were committed before tip-off, and the actual results were added afterwards.
+
+Points were closer than usual for both players. Rebounds were too low for both, and so were Jokic's
+assists. Two games are too few to explain why, so any reason is an idea to test on a full season.
