@@ -9,6 +9,9 @@ RAW_DIR = Path("data/raw")
 
 TARGETS = ["points", "rebounds", "assists"]
 
+# The models see the average of each of these over the player's previous games.
+FEATURE_STATS = [*TARGETS, "minutes", "shot_attempts", "three_point_attempts"]
+
 # Complete seasons only, in time order. The current season (2027) is downloaded for
 # making predictions, but never used for evaluation: its results would change daily.
 SPLITS = {

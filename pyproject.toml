@@ -12,6 +12,7 @@ dependencies = [
     "pandas>=2.2",
     "pyarrow>=16",
     "requests>=2.32",
+    "scikit-learn>=1.5",
 ]
 
 [project.optional-dependencies]

@@ -3,10 +3,11 @@
 import argparse
 import sys
 
+import pandas as pd
 import requests
 
 from nba_predictor.baseline import find_player, predict_next_game, predict_past_games
-from nba_predictor.config import ALL_SEASONS, BASELINE_WINDOW, RAW_DIR, SPLITS
+from nba_predictor.config import ALL_SEASONS, BASELINE_WINDOW, RAW_DIR, SPLITS, TARGETS
 from nba_predictor.download import download_season
 from nba_predictor.evaluate import evaluate
 from nba_predictor.games import load_games
@@ -30,6 +31,31 @@ def run_evaluate(args: argparse.Namespace) -> None:
     print(f"\nSkipped {skipped} games by players with no earlier game")
 
 
+def run_compare(args: argparse.Namespace) -> None:
+    """Train every model on the train split and compare them on the validation split."""
+    # Imported here because scikit-learn is slow to load and only this command needs it.
+    from nba_predictor.models import MODELS, train_and_predict
+
+    games = load_games(SPLITS["train"] + SPLITS["validation"], RAW_DIR)
+    predictions = {"Baseline (last 10)": predict_past_games(games)}
+    for name in MODELS:
+        print(f"Training: {name}")
+        predictions[name] = train_and_predict(games, name, SPLITS["train"])
+
+    tables = {}
+    for model, predicted in predictions.items():
+        results, _ = evaluate(games, predicted, SPLITS["validation"])
+        for group, (count, scores) in results.items():
+            row = pd.concat({m: scores.loc[TARGETS, m] for m in ["MAE", "RMSE", "bias"]})
+            tables.setdefault((group, count), {})[model] = row
+
+    for (group, count), rows in tables.items():
+        table = pd.DataFrame(rows).T
+        print(f"\n{group}: {count:,} player-games")
+        for metric in ["MAE", "RMSE", "bias"]:
+            print(f"\n{metric}\n{table[metric].round(3).to_string()}")
+
+
 def run_predict(args: argparse.Namespace) -> None:
     games = load_games(ALL_SEASONS, RAW_DIR)
     player_id = find_player(games, args.player)
@@ -51,6 +77,9 @@ def main(argv: list[str] | None = None) -> int:
     evaluation = commands.add_parser("evaluate", help="score the baseline")
     evaluation.add_argument("--split", choices=["validation", "test"], default="validation")
     evaluation.set_defaults(run=run_evaluate)
+
+    compare = commands.add_parser("compare", help="train the models and compare them")
+    compare.set_defaults(run=run_compare)
 
     predict = commands.add_parser("predict", help="predict a player's next game")
     predict.add_argument("player", help="for example 'Nikola Jokic'")

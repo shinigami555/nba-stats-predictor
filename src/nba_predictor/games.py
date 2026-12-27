@@ -4,7 +4,7 @@ from pathlib import Path
 
 import pandas as pd
 
-from nba_predictor.config import TARGETS
+from nba_predictor.config import FEATURE_STATS
 from nba_predictor.download import raw_path
 
 COLUMNS = {
@@ -23,6 +23,8 @@ COLUMNS = {
     "points": "points",
     "rebounds": "rebounds",
     "assists": "assists",
+    "field_goals_attempted": "shot_attempts",
+    "three_point_field_goals_attempted": "three_point_attempts",
 }
 
 # ESPN gives the 30 NBA franchises the ids 1-30. All-Star teams have other ids, but
@@ -38,7 +40,7 @@ def clean_games(raw: pd.DataFrame) -> pd.DataFrame:
 
     games = raw[list(COLUMNS)].rename(columns=COLUMNS)
     games = games[games["team_id"].isin(NBA_TEAM_IDS)]
-    games = games.dropna(subset=["player_id", *TARGETS])
+    games = games.dropna(subset=["player_id", *FEATURE_STATS])
 
     # Benched players can appear with 0 minutes and 0 points. That is not a bad game,
     # it is no game, and it would wrongly drag down their averages. A comparison with

@@ -60,3 +60,14 @@ having. 10 is a chosen number, not an optimised one: fewer games react faster bu
 
 Scores are shown for all players and for rotation players. Bench players who score 0-4 points are
 easy to predict in absolute terms, so they make the overall error look smaller.
+
+## 7. The first models
+
+Linear regression, random forest and gradient boosting get the same six features (last-10 averages
+of points, rebounds, assists, minutes, shot attempts and three-point attempts), the same training
+seasons and the same validation season. Only the model differs, so the comparison is fair.
+
+- The settings were chosen before looking at a validation score and have not been tuned.
+- `predict` still uses the baseline. It will switch when a final model has been chosen.
+- Linear regression has the lowest or joint lowest error, and it is the easiest to explain. More
+  complex models do not help here, so it is the current favourite.

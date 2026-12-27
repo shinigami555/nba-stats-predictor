@@ -26,6 +26,8 @@ def make_raw():
                 "points": 20.0,
                 "rebounds": 10.0,
                 "assists": 5.0,
+                "field_goals_attempted": 15.0,
+                "three_point_field_goals_attempted": 6.0,
             }
             records.append(record | row)
         return pd.DataFrame(records)

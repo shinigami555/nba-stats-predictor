@@ -6,15 +6,20 @@ machine learning model has to beat.
 
 ## Results so far
 
-Baseline: the player's average over his last 10 games. Scored on the 2024-25 season
-(validation), regular season and playoffs.
+Mean absolute error (MAE) on the 2024-25 season (validation), regular season and playoffs:
+28,047 player-games. Lower is better.
 
-| Group | Player-games | Points MAE | Rebounds MAE | Assists MAE |
-|---|---:|---:|---:|---:|
-| All players | 28,047 | 4.73 | 1.96 | 1.37 |
-| Rotation players (averaging 20+ min) | 17,144 | 5.41 | 2.10 | 1.60 |
+| Model | Points | Rebounds | Assists |
+|---|---:|---:|---:|
+| Baseline: average of the last 10 games | 4.727 | 1.965 | 1.368 |
+| **Linear regression** | **4.706** | **1.957** | **1.364** |
+| Random forest | 4.719 | 1.962 | 1.366 |
+| Gradient boosting | 4.716 | 1.957 | 1.365 |
 
-MAE is the mean absolute error: for all players, the points prediction misses by 4.73 on average.
+All three models beat the baseline, but only by a little: linear regression improves the points
+error by 0.4%. All of them see only the player's own recent averages, which is mostly what the
+baseline already uses. Better features should help more than a more complex model.
+
 The 2025-26 test season stays unused until a final model has been chosen.
 
 Predictions made before real games are logged in
@@ -30,17 +35,28 @@ source .venv/bin/activate        # Windows: .venv\Scripts\activate
 pip install -e ".[dev]"
 
 python -m nba_predictor download   # about 4 MB of box scores
-python -m nba_predictor evaluate   # the table above
+python -m nba_predictor compare    # train the models: the table above
+python -m nba_predictor evaluate   # the baseline in more detail
 python -m nba_predictor predict "Nikola Jokic"
 
 python -m pytest
 ```
 
+### With Docker
+
+```bash
+docker build -t nba-predictor .
+docker run --rm -v "$(pwd)/data:/app/data" nba-predictor download
+docker run --rm -v "$(pwd)/data:/app/data" nba-predictor compare
+```
+
+In the Windows Command Prompt, write `%cd%` instead of `$(pwd)`.
+
 ## How it works
 
 ```
-download.py  ->  games.py  ->  baseline.py  ->  evaluate.py
-raw files        clean rows    predictions      MAE, RMSE, bias
+download.py  ->  games.py  ->  baseline.py, models.py  ->  evaluate.py
+raw files        clean rows    predictions                 MAE, RMSE, bias
 ```
 
 | Split | Seasons | Used for |
@@ -55,13 +71,14 @@ The reasons behind these choices are in [docs/decisions.md](docs/decisions.md).
 ## Limitations
 
 - Predictions assume that the player plays. Injuries and rest days are not predicted.
-- The baseline ignores the opponent, expected minutes and home advantage.
+- The models ignore the opponent, injuries to teammates, rest and home advantage.
 - A player's first game in the data cannot be predicted and is skipped (107 in validation).
 
 ## Roadmap
 
 - [x] Data pipeline, time-based split and baseline
-- [ ] Features and a first machine learning model
+- [x] First machine learning models
+- [ ] Better features: rest days, opponent, home advantage
 - [ ] Final test on 2025-26
 - [ ] Live predictions from play-by-play data
 - [ ] Web app
