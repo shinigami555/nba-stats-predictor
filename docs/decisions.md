@@ -63,11 +63,17 @@ easy to predict in absolute terms, so they make the overall error look smaller.
 
 ## 7. The first models
 
-Linear regression, random forest and gradient boosting get the same six features (last-10 averages
-of points, rebounds, assists, minutes, shot attempts and three-point attempts), the same training
+Linear regression, random forest and gradient boosting get the same features, the same training
 seasons and the same validation season. Only the model differs, so the comparison is fair.
 
 - The settings were chosen before looking at a validation score and have not been tuned.
 - `predict` still uses the baseline. It will switch when a final model has been chosen.
-- Linear regression has the lowest or joint lowest error, and it is the easiest to explain. More
-  complex models do not help here, so it is the current favourite.
+- The three models are very close. The final choice is made when the features are finished.
+
+## 8. Features come from basketball ideas
+
+Each idea is tested on its own: every model is trained without and with it, on the same games. An idea
+is kept if it clearly lowers the validation error. See [experiments.md](experiments.md).
+
+Facts about teammates use who was **available** before the game, not who ended up playing or for how
+long, because that is only known afterwards.

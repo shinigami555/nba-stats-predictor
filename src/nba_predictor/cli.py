@@ -10,7 +10,7 @@ from nba_predictor.baseline import find_player, predict_next_game, predict_past_
 from nba_predictor.config import ALL_SEASONS, BASELINE_WINDOW, RAW_DIR, SPLITS, TARGETS
 from nba_predictor.download import download_season
 from nba_predictor.evaluate import evaluate
-from nba_predictor.features import IDEAS
+from nba_predictor.features import IDEAS, KEPT_IDEAS
 from nba_predictor.games import load_games
 
 
@@ -58,14 +58,16 @@ def run_compare(args: argparse.Namespace) -> None:
 
 
 def run_test_idea(args: argparse.Namespace) -> None:
-    """Train every model without and with one idea, and compare the validation MAE."""
+    """Compare the validation MAE without and with one idea, next to the other kept ideas."""
     from nba_predictor.models import MODELS, train_and_predict
 
+    others = tuple(idea for idea in KEPT_IDEAS if idea != args.idea)
     games = load_games(SPLITS["train"] + SPLITS["validation"], RAW_DIR)
-    print(f"Idea: {args.idea}\nMAE on the validation season, all players (lower is better)")
+    print(f"Idea: {args.idea} (other ideas in use: {', '.join(others) or 'none'})")
+    print("MAE on the validation season, all players (lower is better)")
     for name in MODELS:
         rows = {}
-        for label, ideas in {"without": (), "with": (args.idea,)}.items():
+        for label, ideas in {"without": others, "with": (*others, args.idea)}.items():
             predicted = train_and_predict(games, name, SPLITS["train"], ideas)
             results, _ = evaluate(games, predicted, SPLITS["validation"])
             rows[label] = results["All players"][1]["MAE"]

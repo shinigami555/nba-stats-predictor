@@ -24,13 +24,22 @@ def playing_style(games: pd.DataFrame) -> pd.DataFrame:
     return style.where(shots != 0, 0.0)
 
 
-# Ideas to test. An idea is only used by the models when it is asked for by name.
+def rebounding_teammates(games: pd.DataFrame) -> pd.DataFrame:
+    """How many rebounds do the teammates in the expected rotation usually take?"""
+    return games[["teammate_rebounds"]]
+
+
+# Every idea that has been built. The results are in docs/experiments.md.
 IDEAS = {
     "playing_style": playing_style,
+    "rebounding_teammates": rebounding_teammates,
 }
 
+# The ideas that proved their value. All models use these by default.
+KEPT_IDEAS = ("rebounding_teammates",)
 
-def build_features(games: pd.DataFrame, ideas: tuple[str, ...] = ()) -> pd.DataFrame:
+
+def build_features(games: pd.DataFrame, ideas: tuple[str, ...] = KEPT_IDEAS) -> pd.DataFrame:
     """The player's recent averages, plus the features of the chosen ideas."""
     averages = pd.DataFrame({f"avg_{stat}": rolling_average(games, stat) for stat in FEATURE_STATS})
     return pd.concat([averages, *(IDEAS[idea](games) for idea in ideas)], axis=1)

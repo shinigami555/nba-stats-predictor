@@ -26,3 +26,6 @@ BASELINE_WINDOW = 10
 
 # A "rotation player" averaged at least this many minutes over his previous games.
 ROTATION_MINUTES = 20
+
+# How many teammates count as the expected rotation, besides the player himself.
+ROTATION_SIZE = 8

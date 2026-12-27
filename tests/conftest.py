@@ -22,6 +22,7 @@ def make_raw():
                 "opponent_team_abbreviation": "BOS",
                 "home_away": "home",
                 "starter": True,
+                "reason": "COACH'S DECISION",
                 "minutes": 30.0,
                 "points": 20.0,
                 "rebounds": 10.0,

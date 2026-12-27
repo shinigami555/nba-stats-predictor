@@ -5,7 +5,7 @@ from sklearn.ensemble import HistGradientBoostingRegressor, RandomForestRegresso
 from sklearn.linear_model import LinearRegression
 
 from nba_predictor.config import TARGETS
-from nba_predictor.features import build_features
+from nba_predictor.features import KEPT_IDEAS, build_features
 
 # Each entry creates a new, untrained model. The settings are sensible starting values
 # chosen before looking at any validation score; they have not been tuned.
@@ -23,7 +23,7 @@ MODELS = {
 
 
 def train_and_predict(
-    games: pd.DataFrame, name: str, train_seasons: list[int], ideas: tuple[str, ...] = ()
+    games: pd.DataFrame, name: str, train_seasons: list[int], ideas: tuple[str, ...] = KEPT_IDEAS
 ) -> pd.DataFrame:
     """Train on `train_seasons` only, then predict every game that has some history.
 
