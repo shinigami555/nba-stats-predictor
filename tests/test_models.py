@@ -2,8 +2,9 @@ import pandas as pd
 import pytest
 
 from nba_predictor.config import TARGETS
+from nba_predictor.features import IDEAS, build_features
 from nba_predictor.games import clean_games
-from nba_predictor.models import MODELS, build_features, train_and_predict
+from nba_predictor.models import MODELS, train_and_predict
 
 
 @pytest.fixture
@@ -22,9 +23,10 @@ def games(make_raw):
 
 
 def test_features_do_not_see_the_game_itself_or_the_future(games):
+    ideas = tuple(IDEAS)
     changed = games.copy()
-    changed.loc[100:, ["points", "minutes", "shot_attempts"]] = 99.0
-    before, after = build_features(games), build_features(changed)
+    changed.loc[100:, ["points", "minutes", "shot_attempts", "free_throw_attempts"]] = 99.0
+    before, after = build_features(games, ideas), build_features(changed, ideas)
     # Games 100 and 101 are the first changed game of each player.
     pd.testing.assert_frame_equal(before.loc[:101], after.loc[:101])
     assert not before.loc[102:].equals(after.loc[102:])

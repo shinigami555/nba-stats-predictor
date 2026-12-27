@@ -4,8 +4,8 @@ import pandas as pd
 from sklearn.ensemble import HistGradientBoostingRegressor, RandomForestRegressor
 from sklearn.linear_model import LinearRegression
 
-from nba_predictor.baseline import rolling_average
-from nba_predictor.config import FEATURE_STATS, TARGETS
+from nba_predictor.config import TARGETS
+from nba_predictor.features import build_features
 
 # Each entry creates a new, untrained model. The settings are sensible starting values
 # chosen before looking at any validation score; they have not been tuned.
@@ -22,18 +22,15 @@ MODELS = {
 }
 
 
-def build_features(games: pd.DataFrame) -> pd.DataFrame:
-    """Averages over each player's previous games, never including the game itself."""
-    return pd.DataFrame({f"avg_{stat}": rolling_average(games, stat) for stat in FEATURE_STATS})
-
-
-def train_and_predict(games: pd.DataFrame, name: str, train_seasons: list[int]) -> pd.DataFrame:
+def train_and_predict(
+    games: pd.DataFrame, name: str, train_seasons: list[int], ideas: tuple[str, ...] = ()
+) -> pd.DataFrame:
     """Train on `train_seasons` only, then predict every game that has some history.
 
     A separate model is trained for points, rebounds and assists. A player's first game
     has no features, so its prediction is missing, exactly like the baseline.
     """
-    features = build_features(games).dropna()
+    features = build_features(games, ideas).dropna()
     train = features[games.loc[features.index, "season"].isin(train_seasons)]
 
     predictions = pd.DataFrame(index=games.index, columns=TARGETS, dtype=float)

@@ -10,6 +10,7 @@ from nba_predictor.baseline import find_player, predict_next_game, predict_past_
 from nba_predictor.config import ALL_SEASONS, BASELINE_WINDOW, RAW_DIR, SPLITS, TARGETS
 from nba_predictor.download import download_season
 from nba_predictor.evaluate import evaluate
+from nba_predictor.features import IDEAS
 from nba_predictor.games import load_games
 
 
@@ -56,6 +57,22 @@ def run_compare(args: argparse.Namespace) -> None:
             print(f"\n{metric}\n{table[metric].round(3).to_string()}")
 
 
+def run_test_idea(args: argparse.Namespace) -> None:
+    """Train every model without and with one idea, and compare the validation MAE."""
+    from nba_predictor.models import MODELS, train_and_predict
+
+    games = load_games(SPLITS["train"] + SPLITS["validation"], RAW_DIR)
+    print(f"Idea: {args.idea}\nMAE on the validation season, all players (lower is better)")
+    for name in MODELS:
+        rows = {}
+        for label, ideas in {"without": (), "with": (args.idea,)}.items():
+            predicted = train_and_predict(games, name, SPLITS["train"], ideas)
+            results, _ = evaluate(games, predicted, SPLITS["validation"])
+            rows[label] = results["All players"][1]["MAE"]
+        rows["change"] = rows["with"] - rows["without"]
+        print(f"\n{name}\n{pd.DataFrame(rows).T.round(4).to_string()}")
+
+
 def run_predict(args: argparse.Namespace) -> None:
     games = load_games(ALL_SEASONS, RAW_DIR)
     player_id = find_player(games, args.player)
@@ -80,6 +97,10 @@ def main(argv: list[str] | None = None) -> int:
 
     compare = commands.add_parser("compare", help="train the models and compare them")
     compare.set_defaults(run=run_compare)
+
+    test_idea = commands.add_parser("test-idea", help="measure what one feature idea adds")
+    test_idea.add_argument("idea", choices=list(IDEAS))
+    test_idea.set_defaults(run=run_test_idea)
 
     predict = commands.add_parser("predict", help="predict a player's next game")
     predict.add_argument("player", help="for example 'Nikola Jokic'")

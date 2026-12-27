@@ -25,6 +25,7 @@ COLUMNS = {
     "assists": "assists",
     "field_goals_attempted": "shot_attempts",
     "three_point_field_goals_attempted": "three_point_attempts",
+    "free_throws_attempted": "free_throw_attempts",
 }
 
 # ESPN gives the 30 NBA franchises the ids 1-30. All-Star teams have other ids, but
