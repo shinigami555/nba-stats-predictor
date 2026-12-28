@@ -8,7 +8,7 @@ import requests
 
 from nba_predictor.baseline import find_player, predict_next_game, predict_past_games
 from nba_predictor.config import ALL_SEASONS, BASELINE_WINDOW, RAW_DIR, SPLITS, TARGETS
-from nba_predictor.download import download_season
+from nba_predictor.download import download_assisted_baskets, download_season
 from nba_predictor.evaluate import evaluate
 from nba_predictor.features import IDEAS, KEPT_IDEAS
 from nba_predictor.games import load_games
@@ -18,6 +18,8 @@ def run_download(args: argparse.Namespace) -> None:
     for season in ALL_SEASONS:
         path = download_season(season, RAW_DIR, force=args.force)
         print(f"{season - 1}-{season % 100}: {path}")
+        path = download_assisted_baskets(season, RAW_DIR, force=args.force)
+        print(f"         {path}")
 
 
 def run_evaluate(args: argparse.Namespace) -> None:
@@ -89,7 +91,7 @@ def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(prog="nba-predictor")
     commands = parser.add_subparsers(required=True)
 
-    download = commands.add_parser("download", help="download box scores")
+    download = commands.add_parser("download", help="download the data")
     download.add_argument("--force", action="store_true", help="ignore cached files")
     download.set_defaults(run=run_download)
 

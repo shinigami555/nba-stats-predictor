@@ -1,3 +1,4 @@
+import pandas as pd
 import pytest
 import requests
 
@@ -47,3 +48,19 @@ def test_failed_download_keeps_the_old_file(monkeypatch, tmp_path):
     with pytest.raises(requests.HTTPError):
         download.download_season(2024, tmp_path, force=True)
     assert path.read_bytes() == b"old"
+
+
+def test_counts_only_baskets_scored_from_a_pass():
+    plays = pd.DataFrame(
+        [
+            (1, "A makes layup (B assists)", True, 10.0),
+            (1, "A makes 25-foot three point jumper (C assists)", True, 10.0),
+            (1, "A makes driving layup", True, 10.0),
+            (1, "B misses jumper", False, 20.0),
+            (2, "B makes free throw 1 of 2", True, 20.0),
+        ],
+        columns=["game_id", "text", "scoring_play", "athlete_id_1"],
+    )
+    counts = download.count_assisted_baskets(plays)
+    assert counts.dropna().values.tolist() == [[1, 10, 2]]
+    assert set(counts["game_id"]) == {1, 2}  # game 2 is known, but had no such basket

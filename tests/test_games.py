@@ -1,7 +1,7 @@
 import pandas as pd
 import pytest
 
-from nba_predictor.games import clean_games, load_games
+from nba_predictor.games import add_assisted_baskets, clean_games, load_games
 
 
 def test_drops_all_star_teams(make_raw):
@@ -39,10 +39,24 @@ def test_rejects_changed_schema(make_raw):
 
 
 def test_load_games_joins_seasons_and_reports_missing_files(make_raw, tmp_path):
-    make_raw({"season": 2024}).to_parquet(tmp_path / "player_box_2024.parquet")
+    def save(season, box_scores):
+        columns = ["game_id", "athlete_id", "assisted_baskets"]
+        box_scores[columns].to_parquet(tmp_path / f"assisted_baskets_{season}.parquet")
+        box_scores = box_scores.drop(columns="assisted_baskets")
+        box_scores.to_parquet(tmp_path / f"player_box_{season}.parquet")
+
+    save(2024, make_raw({"season": 2024}))
     later = {"season": 2025, "game_id": 9, "game_date_time": pd.Timestamp("2025-06-01", tz="UTC")}
-    make_raw(later).to_parquet(tmp_path / "player_box_2025.parquet")
+    save(2025, make_raw(later))
 
     assert load_games([2024, 2025], tmp_path)["season"].tolist() == [2024, 2025]
     with pytest.raises(FileNotFoundError, match="nba_predictor download"):
         load_games([2023], tmp_path)
+
+
+def test_assisted_baskets_are_zero_only_when_the_game_is_known(make_raw):
+    box_scores = make_raw({"game_id": 1}, {"game_id": 1, "athlete_id": 2}, {"game_id": 2})
+    assisted = pd.DataFrame({"game_id": [1], "athlete_id": [1.0], "assisted_baskets": [3]})
+    result = add_assisted_baskets(box_scores.drop(columns="assisted_baskets"), assisted)
+    assert result["assisted_baskets"].tolist()[:2] == [3, 0]
+    assert pd.isna(result["assisted_baskets"][2])

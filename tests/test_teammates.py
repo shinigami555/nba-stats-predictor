@@ -71,3 +71,11 @@ def test_only_the_expected_rotation_counts(make_raw, player):
         game(1, dict.fromkeys(players, 0.0)),
     )
     assert result[1, player] == ROTATION_SIZE
+
+
+def test_assisted_baskets_of_teammates_come_from_earlier_games(make_raw):
+    rows = game(0, {1: 0.0, 2: 0.0}) + game(1, {1: 0.0, 2: 0.0})
+    for row, baskets in zip(rows, [1.0, 5.0, 9.0, 9.0], strict=True):
+        row["assisted_baskets"] = baskets
+    clean = clean_games(make_raw(*rows))
+    assert clean["teammate_assisted_baskets"].tolist() == [0, 0, 5, 1]

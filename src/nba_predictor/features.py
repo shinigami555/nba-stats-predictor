@@ -29,14 +29,23 @@ def rebounding_teammates(games: pd.DataFrame) -> pd.DataFrame:
     return games[["teammate_rebounds"]]
 
 
+def teammates_finishing(games: pd.DataFrame) -> pd.DataFrame:
+    """How many baskets do the teammates in the expected rotation usually score from a pass?
+
+    Only made baskets are known: the data does not say who passed before a missed shot.
+    """
+    return games[["teammate_assisted_baskets"]]
+
+
 # Every idea that has been built. The results are in docs/experiments.md.
 IDEAS = {
     "playing_style": playing_style,
     "rebounding_teammates": rebounding_teammates,
+    "teammates_finishing": teammates_finishing,
 }
 
 # The ideas that proved their value. All models use these by default.
-KEPT_IDEAS = ("rebounding_teammates",)
+KEPT_IDEAS = ("rebounding_teammates", "teammates_finishing")
 
 
 def build_features(games: pd.DataFrame, ideas: tuple[str, ...] = KEPT_IDEAS) -> pd.DataFrame:

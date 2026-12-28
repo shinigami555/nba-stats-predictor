@@ -12,14 +12,22 @@ Mean absolute error (MAE) on the 2024-25 season (validation), regular season and
 | Model | Points | Rebounds | Assists |
 |---|---:|---:|---:|
 | Baseline: average of the last 10 games | 4.727 | 1.965 | 1.368 |
-| **Linear regression** | **4.647** | 1.932 | 1.353 |
-| Random forest | 4.650 | 1.928 | 1.355 |
-| Gradient boosting | 4.650 | **1.924** | 1.353 |
+| **Linear regression** | **4.617** | 1.926 | **1.346** |
+| Random forest | 4.625 | 1.921 | 1.350 |
+| Gradient boosting | 4.624 | **1.917** | 1.349 |
 
-With only the player's own averages, the best points error was 4.706. Adding one basketball idea,
-how many rebounds his available teammates usually take, improved it almost three times as much as
-switching from the baseline to machine learning did. The ideas come from my own experience as a
-university basketball player, and every test is logged in [docs/experiments.md](docs/experiments.md).
+Most of the improvement comes from basketball ideas, not from the choice of model. Points error of
+linear regression, one step at a time:
+
+| Step | Points MAE |
+|---|---:|
+| Baseline | 4.727 |
+| The player's own recent averages | 4.706 |
+| + how many rebounds his available teammates usually take | 4.647 |
+| + how many baskets they usually score from a pass | 4.617 |
+
+The ideas come from my own experience as a university basketball player. Every test, including the
+ideas that did not work, is logged in [docs/experiments.md](docs/experiments.md).
 
 The 2025-26 test season stays unused until a final model has been chosen.
 
@@ -35,10 +43,10 @@ python -m venv .venv
 source .venv/bin/activate        # Windows: .venv\Scripts\activate
 pip install -e ".[dev]"
 
-python -m nba_predictor download   # about 4 MB of box scores
+python -m nba_predictor download   # about 160 MB, keeps a few MB
 python -m nba_predictor compare    # train the models: the table above
 python -m nba_predictor evaluate   # the baseline in more detail
-python -m nba_predictor test-idea rebounding_teammates   # measure one feature idea
+python -m nba_predictor test-idea teammates_finishing   # measure one feature idea
 python -m nba_predictor predict "Nikola Jokic"
 
 python -m pytest
@@ -87,5 +95,5 @@ The reasons behind these choices are in [docs/decisions.md](docs/decisions.md).
 
 ## Data
 
-Box scores come from [SportsDataverse](https://github.com/sportsdataverse/sportsdataverse-data),
+Box scores and play-by-play data come from [SportsDataverse](https://github.com/sportsdataverse/sportsdataverse-data),
 which collects them from ESPN. The data is downloaded, not stored in this repository.

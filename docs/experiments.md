@@ -11,8 +11,12 @@ in mean absolute error (MAE) on the 2024-25 season. Negative is better.
 | Rebounding teammates | Linear regression | -0.0598 | -0.0249 | -0.0114 | **Kept** |
 | | Random forest | -0.0693 | -0.0338 | -0.0114 | |
 | | Gradient boosting | -0.0660 | -0.0335 | -0.0125 | |
+| Teammates' finishing | Linear regression | -0.0293 | -0.0068 | -0.0065 | **Kept** |
+| | Random forest | -0.0256 | -0.0075 | -0.0050 | |
+| | Gradient boosting | -0.0262 | -0.0066 | -0.0036 | |
 
-Both were tested on top of the player's own averages only.
+Playing style and rebounding teammates were tested on top of the player's own averages only. Teammates'
+finishing was tested with rebounding teammates already in use.
 
 ## Playing style
 
@@ -34,3 +38,20 @@ Both were tested on top of the player's own averages only.
   where it was furthest below a player's normal level, he played 2.6 minutes more and scored 1.6 points
   more than his recent average. In the highest fifth it was 1.8 minutes and 1.0 points fewer.
 - **Decision:** kept.
+
+## Teammates' finishing
+
+- **Idea:** a player gets more assists when his teammates finish the passes they receive.
+- **Measured by:** the last-10 averages of baskets scored directly from a pass, for the eight available
+  teammates who usually play the most, added together. This comes from the play-by-play data. It only
+  names the passer when the shot goes in, so passes before missed shots are not counted.
+- **Guess:** the error goes down, assists improve the most, and players get more assists when their
+  teammates finish more.
+- **Result:** all three errors go down in all three models, but points improve the most. The number of
+  assists moves the other way: in the fifth of the games where the number was furthest below a player's
+  normal level, he had 0.35 assists more than his recent average, and in the highest fifth 0.23 fewer.
+  The same pattern remains per minute played.
+- **Likely reason:** the number measures how much finishing is available, not how good the finishers
+  are. It drops when good teammates are missing, and the others then have the ball more.
+- **Decision:** kept, because it makes the predictions better. A feature for the quality of the
+  finishers is still an open idea.

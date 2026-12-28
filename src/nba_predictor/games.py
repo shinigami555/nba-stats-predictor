@@ -5,7 +5,7 @@ from pathlib import Path
 import pandas as pd
 
 from nba_predictor.config import FEATURE_STATS
-from nba_predictor.download import raw_path
+from nba_predictor.download import assisted_path, raw_path
 from nba_predictor.teammates import teammate_total
 
 COLUMNS = {
@@ -21,6 +21,7 @@ COLUMNS = {
     "home_away": "home_away",
     "starter": "starter",
     "reason": "reason",
+    "assisted_baskets": "assisted_baskets",
     "minutes": "minutes",
     "points": "points",
     "rebounds": "rebounds",
@@ -57,7 +58,10 @@ def clean_games(raw: pd.DataFrame) -> pd.DataFrame:
     # before the benched players are removed.
     available = (games["minutes"] > 0) | (games["reason"] == BENCHED)
     games = games[available]
-    games = games.assign(teammate_rebounds=teammate_total(games, "rebounds"))
+    games = games.assign(
+        teammate_rebounds=teammate_total(games, "rebounds"),
+        teammate_assisted_baskets=teammate_total(games, "assisted_baskets"),
+    )
     games = games.drop(columns="reason").dropna(subset=FEATURE_STATS)
 
     # Benched players can appear with 0 minutes and 0 points. That is not a bad game,
@@ -71,12 +75,26 @@ def clean_games(raw: pd.DataFrame) -> pd.DataFrame:
     return games.reset_index(drop=True)
 
 
+def add_assisted_baskets(box_scores: pd.DataFrame, assisted: pd.DataFrame) -> pd.DataFrame:
+    """Add each player's number of assisted baskets to his box score rows."""
+    keys = ["game_id", "athlete_id"]
+    scorers = assisted.dropna(subset=["athlete_id"])
+    merged = box_scores.merge(scorers, on=keys, how="left", validate="m:1")
+    # Not in the table means zero, but only for games that have play-by-play data.
+    known = merged["game_id"].isin(assisted["game_id"])
+    merged["assisted_baskets"] = merged["assisted_baskets"].fillna(0.0).where(known)
+    return merged
+
+
 def load_games(seasons: list[int], raw_dir: Path) -> pd.DataFrame:
-    paths = [raw_path(raw_dir, season) for season in seasons]
-    for path in paths:
+    box_paths = [raw_path(raw_dir, season) for season in seasons]
+    assisted_paths = [assisted_path(raw_dir, season) for season in seasons]
+    for path in [*box_paths, *assisted_paths]:
         if not path.exists():
             raise FileNotFoundError(
                 f"{path} not found. Run 'python -m nba_predictor download' first."
             )
-    columns = list(COLUMNS)
-    return clean_games(pd.concat([pd.read_parquet(p, columns=columns) for p in paths]))
+    columns = [column for column in COLUMNS if column != "assisted_baskets"]
+    box_scores = pd.concat([pd.read_parquet(path, columns=columns) for path in box_paths])
+    assisted = pd.concat([pd.read_parquet(path) for path in assisted_paths])
+    return clean_games(add_assisted_baskets(box_scores, assisted))
