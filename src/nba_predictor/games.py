@@ -26,6 +26,7 @@ COLUMNS = {
     "points": "points",
     "rebounds": "rebounds",
     "assists": "assists",
+    "field_goals_made": "shots_made",
     "field_goals_attempted": "shot_attempts",
     "three_point_field_goals_attempted": "three_point_attempts",
     "free_throws_attempted": "free_throw_attempts",

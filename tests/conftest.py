@@ -28,6 +28,7 @@ def make_raw():
                 "points": 20.0,
                 "rebounds": 10.0,
                 "assists": 5.0,
+                "field_goals_made": 8.0,
                 "field_goals_attempted": 15.0,
                 "three_point_field_goals_attempted": 6.0,
                 "free_throws_attempted": 3.0,

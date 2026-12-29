@@ -24,6 +24,18 @@ def playing_style(games: pd.DataFrame) -> pd.DataFrame:
     return style.where(shots != 0, 0.0)
 
 
+def field_goals(games: pd.DataFrame) -> pd.DataFrame:
+    """How many shots does he make, and what share of his attempts is that?
+
+    Based on his previous games only. The number of attempts is already one of the
+    player's averages, so it is not repeated here.
+    """
+    made = rolling_average(games, "shots_made")
+    attempts = rolling_average(games, "shot_attempts")
+    share = (made / attempts).where(attempts != 0, 0.0)
+    return pd.DataFrame({"avg_shots_made": made, "shooting_percentage": share})
+
+
 def rebounding_teammates(games: pd.DataFrame) -> pd.DataFrame:
     """How many rebounds do the teammates in the expected rotation usually take?"""
     return games[["teammate_rebounds"]]
@@ -40,6 +52,7 @@ def teammates_finishing(games: pd.DataFrame) -> pd.DataFrame:
 # Every idea that has been built. The results are in docs/experiments.md.
 IDEAS = {
     "playing_style": playing_style,
+    "field_goals": field_goals,
     "rebounding_teammates": rebounding_teammates,
     "teammates_finishing": teammates_finishing,
 }

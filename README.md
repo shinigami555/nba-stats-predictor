@@ -46,7 +46,7 @@ pip install -e ".[dev]"
 python -m nba_predictor download   # about 160 MB, keeps a few MB
 python -m nba_predictor compare    # train the models: the table above
 python -m nba_predictor evaluate   # the baseline in more detail
-python -m nba_predictor test-idea teammates_finishing   # measure one feature idea
+python -m nba_predictor test-idea field_goals   # measure one feature idea
 python -m nba_predictor predict "Nikola Jokic" --all
 python -m nba_predictor predict "Nikola Jokic" --out "Jamal Murray"
 

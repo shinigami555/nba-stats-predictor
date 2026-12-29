@@ -1,6 +1,6 @@
 import pandas as pd
 
-from nba_predictor.features import playing_style
+from nba_predictor.features import field_goals, playing_style
 from nba_predictor.games import clean_games
 
 
@@ -24,3 +24,20 @@ def test_playing_style_without_any_shots_is_zero(make_raw):
     style = playing_style(clean_games(make_raw(shots(0, 0, 2), shots(5, 5, 0))))
     assert pd.isna(style.loc[0, "three_point_share"])
     assert style.loc[1].tolist() == [0, 0]
+
+
+def test_field_goals_use_previous_games_only(make_raw):
+    raw = make_raw(
+        {"field_goals_made": 4.0, "field_goals_attempted": 10.0},
+        {"field_goals_made": 8.0, "field_goals_attempted": 10.0},
+        {"field_goals_made": 0.0, "field_goals_attempted": 10.0},
+    )
+    result = field_goals(clean_games(raw))
+    assert result.loc[0].isna().all()
+    assert result.loc[1].tolist() == [4, 0.4]
+    assert result.loc[2].tolist() == [6, 0.6]
+
+
+def test_field_goals_without_any_attempts_are_zero(make_raw):
+    raw = make_raw({"field_goals_made": 0.0, "field_goals_attempted": 0.0}, {})
+    assert field_goals(clean_games(raw)).loc[1].tolist() == [0, 0]

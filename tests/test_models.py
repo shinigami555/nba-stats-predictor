@@ -25,7 +25,9 @@ def games(make_raw):
 def test_features_do_not_see_the_game_itself_or_the_future(games):
     ideas = tuple(IDEAS)
     changed = games.copy()
-    changed.loc[100:, ["points", "minutes", "shot_attempts", "free_throw_attempts"]] = 99.0
+    changed.loc[
+        100:, ["points", "minutes", "shot_attempts", "free_throw_attempts", "shots_made"]
+    ] = 99.0
     before, after = build_features(games, ideas), build_features(changed, ideas)
     # Games 100 and 101 are the first changed game of each player.
     pd.testing.assert_frame_equal(before.loc[:101], after.loc[:101])
