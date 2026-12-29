@@ -6,12 +6,20 @@ import sys
 import pandas as pd
 import requests
 
-from nba_predictor.baseline import find_player, predict_next_game, predict_past_games
-from nba_predictor.config import ALL_SEASONS, BASELINE_WINDOW, RAW_DIR, SPLITS, TARGETS
+from nba_predictor.baseline import predict_past_games
+from nba_predictor.config import (
+    ALL_SEASONS,
+    BASELINE_WINDOW,
+    PREDICTION_MODEL,
+    RAW_DIR,
+    SPLITS,
+    TARGETS,
+)
 from nba_predictor.download import download_assisted_baskets, download_season
 from nba_predictor.evaluate import evaluate
 from nba_predictor.features import IDEAS, KEPT_IDEAS
-from nba_predictor.games import load_games
+from nba_predictor.games import clean_games, load_box_scores, load_games
+from nba_predictor.upcoming import UPCOMING_GAME_ID, add_upcoming_game
 
 
 def run_download(args: argparse.Namespace) -> None:
@@ -36,7 +44,7 @@ def run_evaluate(args: argparse.Namespace) -> None:
 
 def run_compare(args: argparse.Namespace) -> None:
     """Train every model on the train split and compare them on the validation split."""
-    # Imported here because scikit-learn is slow to load and only this command needs it.
+    # Imported here because scikit-learn is slow to load and most commands do not need it.
     from nba_predictor.models import MODELS, train_and_predict
 
     games = load_games(SPLITS["train"] + SPLITS["validation"], RAW_DIR)
@@ -78,13 +86,30 @@ def run_test_idea(args: argparse.Namespace) -> None:
 
 
 def run_predict(args: argparse.Namespace) -> None:
-    games = load_games(ALL_SEASONS, RAW_DIR)
-    player_id = find_player(games, args.player)
-    last = games[games["player_id"] == player_id].iloc[-1]
+    """Predict a player's next game with the trained models."""
+    from nba_predictor.models import MODELS, train_and_predict
+
+    box_scores, player_id = add_upcoming_game(
+        load_box_scores(ALL_SEASONS, RAW_DIR), args.player, out=args.out, back=args.back
+    )
+    games = clean_games(box_scores)
+    upcoming = games["game_id"] == UPCOMING_GAME_ID
+    is_player = games["player_id"] == player_id
+    last = games[is_player & ~upcoming].iloc[-1]
+    squad = games[upcoming & ~is_player].sort_values("player")["player"]
+
+    rows = {}
+    for name in MODELS if args.all else [PREDICTION_MODEL]:
+        predicted = train_and_predict(games, name, SPLITS["train"])
+        rows[name] = predicted[is_player & upcoming].iloc[0]
+    rows[f"Average of last {BASELINE_WINDOW}"] = predict_past_games(games)[
+        is_player & upcoming
+    ].iloc[0]
+
     print(f"{last['player']} ({last['team']}), last played {last['tipoff']:%Y-%m-%d}")
-    print("Next game, if he plays:")
-    for target, value in predict_next_game(games, player_id).items():
-        print(f"  {target:<9}{value:5.1f}")
+    print(f"Next game, if he plays:\n\n{pd.DataFrame(rows).T.round(1).to_string()}")
+    print(f"\nTeammates counted as available: {', '.join(squad)}")
+    print('Use --out and --back to change them, for example: --out "First Player"')
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -108,6 +133,13 @@ def main(argv: list[str] | None = None) -> int:
 
     predict = commands.add_parser("predict", help="predict a player's next game")
     predict.add_argument("player", help="for example 'Nikola Jokic'")
+    predict.add_argument(
+        "--out", nargs="+", default=[], metavar="NAME", help="teammates who will miss the game"
+    )
+    predict.add_argument(
+        "--back", nargs="+", default=[], metavar="NAME", help="teammates who return for the game"
+    )
+    predict.add_argument("--all", action="store_true", help="show all three models")
     predict.set_defaults(run=run_predict)
 
     args = parser.parse_args(argv)

@@ -24,6 +24,9 @@ ALL_SEASONS = [2022, 2023, 2024, 2025, 2026, CURRENT_SEASON]
 
 BASELINE_WINDOW = 10
 
+# Lowest points error on the validation season so far.
+PREDICTION_MODEL = "Linear regression"
+
 # A "rotation player" averaged at least this many minutes over his previous games.
 ROTATION_MINUTES = 20
 

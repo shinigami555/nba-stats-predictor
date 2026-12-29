@@ -1,7 +1,7 @@
 import pandas as pd
 import pytest
 
-from nba_predictor.baseline import find_player, predict_next_game, predict_past_games
+from nba_predictor.baseline import find_player, predict_past_games
 from nba_predictor.games import clean_games
 
 
@@ -37,14 +37,6 @@ def test_players_do_not_share_history(make_raw):
 def test_history_follows_a_player_to_a_new_team(make_raw):
     raw = make_raw({"team_id": 7, "points": 10.0}, {"team_id": 2})
     assert predict_past_games(clean_games(raw))["points"][1] == 10
-
-
-def test_next_game_uses_the_same_rule_as_past_games(make_raw):
-    """Evaluation and real use have separate code, so check that they agree."""
-    games = games_with_points(make_raw, *range(13))
-    evaluated = predict_past_games(games).iloc[-1]
-    live = predict_next_game(games.iloc[:-1], player_id=1)
-    pd.testing.assert_series_equal(evaluated, live, check_names=False)
 
 
 def test_find_player(make_raw):

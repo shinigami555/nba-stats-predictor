@@ -86,7 +86,8 @@ def add_assisted_baskets(box_scores: pd.DataFrame, assisted: pd.DataFrame) -> pd
     return merged
 
 
-def load_games(seasons: list[int], raw_dir: Path) -> pd.DataFrame:
+def load_box_scores(seasons: list[int], raw_dir: Path) -> pd.DataFrame:
+    """Raw box scores with assisted baskets, including players who did not play."""
     box_paths = [raw_path(raw_dir, season) for season in seasons]
     assisted_paths = [assisted_path(raw_dir, season) for season in seasons]
     for path in [*box_paths, *assisted_paths]:
@@ -97,4 +98,8 @@ def load_games(seasons: list[int], raw_dir: Path) -> pd.DataFrame:
     columns = [column for column in COLUMNS if column != "assisted_baskets"]
     box_scores = pd.concat([pd.read_parquet(path, columns=columns) for path in box_paths])
     assisted = pd.concat([pd.read_parquet(path) for path in assisted_paths])
-    return clean_games(add_assisted_baskets(box_scores, assisted))
+    return add_assisted_baskets(box_scores, assisted)
+
+
+def load_games(seasons: list[int], raw_dir: Path) -> pd.DataFrame:
+    return clean_games(load_box_scores(seasons, raw_dir))

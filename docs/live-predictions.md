@@ -50,3 +50,21 @@ My reasons before the game, and what the box score shows:
   pass. *He had 5, at the low end of my range.*
 
 One game cannot show which method is better.
+
+## Game on 29 December 2026 (US date): the trained models against the baseline
+
+Heat at Mavericks. All predictions come from `predict --all`, run on the day of the game,
+before tip-off.
+
+| Player | Stat | Linear regression | Random forest | Gradient boosting | Baseline | Actual |
+|---|---|---:|---:|---:|---:|---:|
+| Giannis Antetokounmpo (MIA) | Points | 23.6 | 25.4 | 24.6 | 24.7 | |
+| | Rebounds | 10.9 | 11.5 | 11.5 | 11.3 | |
+| | Assists | 5.1 | 5.2 | 5.3 | 5.2 | |
+| Cooper Flagg (DAL) | Points | 31.3 | 31.3 | 32.1 | 33.7 | |
+| | Rebounds | 8.3 | 7.8 | 7.9 | 7.9 | |
+| | Assists | 10.4 | 9.7 | 9.6 | 11.0 | |
+
+Linear regression is the official model, chosen before the game. The squads are the same as in each
+team's previous game. The injury reports agree with this: Miami had nobody listed, and Dallas's injured
+players (Irving, Washington, Lively, Howard and Lawal) also missed its previous game.

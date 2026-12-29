@@ -67,7 +67,11 @@ Linear regression, random forest and gradient boosting get the same features, th
 seasons and the same validation season. Only the model differs, so the comparison is fair.
 
 - The settings were chosen before looking at a validation score and have not been tuned.
-- `predict` still uses the baseline. It will switch when a final model has been chosen.
+- `predict` uses linear regression, which has the lowest points error so far, and shows the baseline
+  next to it. The model is trained on the same three seasons as in the evaluation, so the reported
+  error also describes the model that is really used.
+- Before a game, the program cannot know who is injured. It starts from the squad of the team's latest
+  game, and `--out` and `--back` correct it.
 - The three models are very close. The final choice is made when the features are finished.
 
 ## 8. Features come from basketball ideas

@@ -45,10 +45,3 @@ def find_player(games: pd.DataFrame, name: str) -> int:
         options = ", ".join(sorted(f"{r.player} ({r.team})" for r in matches.itertuples())[:10])
         raise ValueError(f"'{name}' matches several players: {options}")
     return int(matches["player_id"].iloc[0])
-
-
-def predict_next_game(
-    games: pd.DataFrame, player_id: int, window: int = BASELINE_WINDOW
-) -> pd.Series:
-    """Predict the player's next, not yet played, game."""
-    return games.loc[games["player_id"] == player_id, TARGETS].tail(window).mean()

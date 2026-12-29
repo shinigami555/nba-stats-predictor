@@ -47,7 +47,8 @@ python -m nba_predictor download   # about 160 MB, keeps a few MB
 python -m nba_predictor compare    # train the models: the table above
 python -m nba_predictor evaluate   # the baseline in more detail
 python -m nba_predictor test-idea teammates_finishing   # measure one feature idea
-python -m nba_predictor predict "Nikola Jokic"
+python -m nba_predictor predict "Nikola Jokic" --all
+python -m nba_predictor predict "Nikola Jokic" --out "Jamal Murray"
 
 python -m pytest
 ```
@@ -80,7 +81,7 @@ The reasons behind these choices are in [docs/decisions.md](docs/decisions.md).
 
 ## Limitations
 
-- Predictions assume that the player plays. Injuries and rest days are not predicted.
+- Predictions assume that the player plays. Injured teammates have to be named with `--out`.
 - The models ignore the opponent, rest and home advantage.
 - A player's first game in the data cannot be predicted and is skipped (107 in validation).
 
