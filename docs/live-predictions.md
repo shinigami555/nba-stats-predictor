@@ -58,13 +58,26 @@ before tip-off.
 
 | Player | Stat | Linear regression | Random forest | Gradient boosting | Baseline | Actual |
 |---|---|---:|---:|---:|---:|---:|
-| Giannis Antetokounmpo (MIA) | Points | 23.6 | 25.4 | 24.6 | 24.7 | |
-| | Rebounds | 10.9 | 11.5 | 11.5 | 11.3 | |
-| | Assists | 5.1 | 5.2 | 5.3 | 5.2 | |
-| Cooper Flagg (DAL) | Points | 31.3 | 31.3 | 32.1 | 33.7 | |
-| | Rebounds | 8.3 | 7.8 | 7.9 | 7.9 | |
-| | Assists | 10.4 | 9.7 | 9.6 | 11.0 | |
+| Giannis Antetokounmpo (MIA) | Points | 23.6 | 25.4 | 24.6 | 24.7 | 12 |
+| | Rebounds | 10.9 | 11.5 | 11.5 | 11.3 | 9 |
+| | Assists | 5.1 | 5.2 | 5.3 | 5.2 | 4 |
+| Cooper Flagg (DAL) | Points | 31.3 | 31.3 | 32.1 | 33.7 | 39 |
+| | Rebounds | 8.3 | 7.8 | 7.9 | 7.9 | 11 |
+| | Assists | 10.4 | 9.7 | 9.6 | 11.0 | 10 |
+
+| Miss | Linear regression | Random forest | Gradient boosting | Baseline |
+|---|---:|---:|---:|---:|
+| Giannis, points | **11.6** | 13.4 | 12.6 | 12.7 |
+| Giannis, rebounds | **1.9** | 2.5 | 2.5 | 2.3 |
+| Giannis, assists | **1.1** | 1.2 | 1.3 | 1.2 |
+| Flagg, points | 7.7 | 7.7 | 6.9 | **5.3** |
+| Flagg, rebounds | **2.7** | 3.2 | 3.1 | 3.1 |
+| Flagg, assists | 0.4 | **0.3** | 0.4 | 1.0 |
 
 Linear regression is the official model, chosen before the game. The squads are the same as in each
 team's previous game. The injury reports agree with this: Miami had nobody listed, and Dallas's injured
 players (Irving, Washington, Lively, Howard and Lawal) also missed its previous game.
+
+Dallas won 115-99. Linear regression was closer than the baseline for five of the six numbers, but every
+prediction was far off on points. Giannis took 15 shots, close to his usual number, but made only 4. Flagg
+had a triple-double. One game cannot show which method is better.
